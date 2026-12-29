@@ -75,3 +75,19 @@ export interface RequestSubmissionData {
   referenceId: string;
   submittedAt: string;
 }
+
+export interface GalleryItem {
+  id: string;
+  title: string;
+  section: string;
+  imageUrl: string;
+  width: number;
+  height: number;
+}
+
+export interface GalleryManifest {
+  syncedAt: string | null;
+  driveFolderUrl: string;
+  sections: string[];
+  items: GalleryItem[];
+}

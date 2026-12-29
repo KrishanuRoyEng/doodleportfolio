@@ -1,0 +1,378 @@
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import {
+  Cancel01Icon,
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+  FilterIcon,
+  Image01Icon
+} from 'hugeicons-react';
+import type { GalleryItem, GalleryManifest } from '../types';
+
+interface GallerySectionProps {
+  manifest: GalleryManifest;
+}
+
+const INITIAL_VISIBLE_COUNT = 12;
+
+export const GallerySection: React.FC<GallerySectionProps> = ({ manifest }) => {
+  const { items, sections } = manifest;
+  const hasMultipleSections = sections.length > 1;
+
+  const [activeSection, setActiveSection] = useState<string>('All');
+  const [showAll, setShowAll] = useState<boolean>(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  const filteredItems = useMemo(() => {
+    if (!hasMultipleSections || activeSection === 'All') {
+      return items;
+    }
+    return items.filter((item) => item.section === activeSection);
+  }, [items, activeSection, hasMultipleSections]);
+
+  const visibleItems = useMemo(() => {
+    if (showAll || filteredItems.length <= INITIAL_VISIBLE_COUNT) {
+      return filteredItems;
+    }
+    return filteredItems.slice(0, INITIAL_VISIBLE_COUNT);
+  }, [filteredItems, showAll]);
+
+  const activeItem: GalleryItem | null =
+    lightboxIndex !== null && filteredItems[lightboxIndex]
+      ? filteredItems[lightboxIndex]
+      : null;
+
+  const handlePrev = useCallback(() => {
+    setLightboxIndex((prev) => {
+      if (prev === null || filteredItems.length === 0) return null;
+      return (prev - 1 + filteredItems.length) % filteredItems.length;
+    });
+  }, [filteredItems.length]);
+
+  const handleNext = useCallback(() => {
+    setLightboxIndex((prev) => {
+      if (prev === null || filteredItems.length === 0) return null;
+      return (prev + 1) % filteredItems.length;
+    });
+  }, [filteredItems.length]);
+
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightboxIndex(null);
+      } else if (e.key === 'ArrowLeft') {
+        handlePrev();
+      } else if (e.key === 'ArrowRight') {
+        handleNext();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = '';
+    };
+  }, [lightboxIndex, handlePrev, handleNext]);
+
+  const handleSectionChange = (section: string) => {
+    setActiveSection(section);
+    setShowAll(false);
+    setLightboxIndex(null);
+  };
+
+  return (
+    <section id="gallery" className="gallery-section">
+      <div className="container">
+        <div className="section-header-row">
+          <div>
+            <span className="section-label">Studio Archive</span>
+            <h2 className="section-title">Gallery</h2>
+            <p className="section-desc">
+              Recent sketchbook pages, finished doodles, and studio snapshots synced directly from the creator&apos;s archive.
+            </p>
+          </div>
+
+          <div className="works-count-badge font-mono">
+            {filteredItems.length} {filteredItems.length === 1 ? 'photo' : 'photos'}
+          </div>
+        </div>
+
+        {hasMultipleSections && (
+          <div className="filter-bar">
+            <div className="filter-bar-label">
+              <FilterIcon size={14} />
+              <span>Section:</span>
+            </div>
+
+            <div className="filter-buttons-list">
+              {['All', ...sections].map((sec) => {
+                const isActive = activeSection === sec;
+                return (
+                  <button
+                    key={sec}
+                    type="button"
+                    className={`filter-btn ${isActive ? 'filter-btn-active' : ''}`}
+                    onClick={() => handleSectionChange(sec)}
+                    aria-pressed={isActive}
+                  >
+                    <span>{sec}</span>
+                    {isActive && <span className="active-dot" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {filteredItems.length === 0 ? (
+          <div className="gallery-empty-state">
+            <Image01Icon size={24} />
+            <p>No photos in this gallery section yet.</p>
+          </div>
+        ) : (
+          <>
+            <div className="gallery-masonry">
+              {visibleItems.map((item, idx) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="gallery-tile"
+                  onClick={() => setLightboxIndex(idx)}
+                  aria-label={`View ${item.title}`}
+                >
+                  <img
+                    src={item.imageUrl}
+                    alt={item.title}
+                    width={item.width}
+                    height={item.height}
+                    loading="lazy"
+                    className="gallery-tile-img"
+                  />
+                  {hasMultipleSections && (
+                    <span className="gallery-tile-badge font-mono">{item.section}</span>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            {filteredItems.length > INITIAL_VISIBLE_COUNT && (
+              <div className="gallery-actions-row">
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setShowAll((prev) => !prev)}
+                >
+                  {showAll
+                    ? 'Show fewer photos'
+                    : `Show all ${filteredItems.length} photos`}
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      {activeItem && lightboxIndex !== null && (
+        <div
+          className="modal-overlay"
+          onClick={() => setLightboxIndex(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeItem.title}
+        >
+          <div
+            className="modal-dialog gallery-lightbox"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="gallery-lightbox-bar">
+              <div className="gallery-lightbox-meta">
+                {hasMultipleSections && (
+                  <span className="gallery-lightbox-section font-mono">
+                    {activeItem.section}
+                  </span>
+                )}
+                <span className="gallery-lightbox-counter font-mono">
+                  {lightboxIndex + 1} / {filteredItems.length}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                className="btn-icon"
+                onClick={() => setLightboxIndex(null)}
+                aria-label="Close photo preview"
+              >
+                <Cancel01Icon size={16} />
+              </button>
+            </div>
+
+            <div className="gallery-lightbox-stage">
+              <img
+                src={activeItem.imageUrl}
+                alt={activeItem.title}
+                className="gallery-lightbox-img"
+              />
+            </div>
+
+            {filteredItems.length > 1 && (
+              <div className="gallery-lightbox-footer">
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={handlePrev}
+                >
+                  <ArrowLeft01Icon size={14} />
+                  <span>Previous</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={handleNext}
+                >
+                  <span>Next</span>
+                  <ArrowRight01Icon size={14} />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      <style>{`
+        .gallery-section {
+          padding: 56px 0;
+          background-color: var(--color-surface);
+          border-bottom: 1px solid var(--color-neutral-border);
+        }
+        .gallery-masonry {
+          column-count: 4;
+          column-gap: 16px;
+        }
+        .gallery-tile {
+          display: block;
+          width: 100%;
+          break-inside: avoid;
+          margin-bottom: 16px;
+          position: relative;
+          border-radius: var(--radius-md);
+          overflow: hidden;
+          border: 1px solid var(--color-neutral-border);
+          background-color: var(--color-secondary-container);
+          cursor: pointer;
+          transition: border-color 0.12s ease;
+        }
+        .gallery-tile:hover {
+          border-color: var(--color-primary-accent);
+        }
+        .gallery-tile-img {
+          display: block;
+          width: 100%;
+          height: auto;
+        }
+        .gallery-tile-badge {
+          position: absolute;
+          left: 10px;
+          bottom: 10px;
+          font-size: 11px;
+          font-weight: 600;
+          padding: 3px 8px;
+          border-radius: var(--radius-full);
+          background-color: var(--color-surface);
+          color: var(--color-primary-ink);
+          border: 1px solid var(--color-neutral-border);
+        }
+        .gallery-actions-row {
+          margin-top: 24px;
+          display: flex;
+          justify-content: center;
+        }
+        .gallery-empty-state {
+          padding: 48px 20px;
+          border: 1px dashed var(--color-neutral-border-strong);
+          border-radius: var(--radius-lg);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 10px;
+          color: var(--color-muted-ink);
+          background-color: var(--color-canvas);
+        }
+        .gallery-lightbox {
+          max-width: 920px;
+          padding: 16px;
+          gap: 12px;
+        }
+        .gallery-lightbox-bar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+        }
+        .gallery-lightbox-meta {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+        .gallery-lightbox-section {
+          font-size: 11px;
+          font-weight: 600;
+          padding: 3px 10px;
+          border-radius: var(--radius-full);
+          background-color: var(--color-secondary-container);
+          color: var(--color-primary-accent);
+          border: 1px solid var(--color-neutral-border);
+        }
+        .gallery-lightbox-counter {
+          font-size: 12px;
+          color: var(--color-muted-ink);
+        }
+        .gallery-lightbox-stage {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background-color: var(--color-canvas);
+          border: 1px solid var(--color-neutral-border);
+          border-radius: var(--radius-md);
+          padding: 12px;
+          max-height: 70vh;
+          overflow: hidden;
+        }
+        .gallery-lightbox-img {
+          max-width: 100%;
+          max-height: calc(70vh - 24px);
+          width: auto;
+          height: auto;
+          object-fit: contain;
+          border-radius: var(--radius-sm);
+        }
+        .gallery-lightbox-footer {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+        }
+        @media (max-width: 1024px) {
+          .gallery-masonry {
+            column-count: 3;
+          }
+        }
+        @media (max-width: 720px) {
+          .gallery-masonry {
+            column-count: 2;
+            column-gap: 12px;
+          }
+          .gallery-tile {
+            margin-bottom: 12px;
+          }
+        }
+        @media (max-width: 460px) {
+          .gallery-masonry {
+            column-count: 1;
+          }
+        }
+      `}</style>
+    </section>
+  );
+};

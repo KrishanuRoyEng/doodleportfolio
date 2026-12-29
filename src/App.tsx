@@ -1,10 +1,12 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import type { WorkItem, CommissionConfig, CommissionFormat } from './types';
+import type { WorkItem, CommissionConfig, CommissionFormat, GalleryManifest } from './types';
 import { portfolioWorks } from './data/works';
+import galleryManifest from './data/gallery.json';
 import { calculateCommissionPrice } from './utils/pricing';
 import { TopBar } from './components/TopBar';
 import { HeroSummary } from './components/HeroSummary';
 import { WorksGrid } from './components/WorksGrid';
+import { GallerySection } from './components/GallerySection';
 import { WorkDetailModal } from './components/WorkDetailModal';
 import { CommissionConfigurator } from './components/CommissionConfigurator';
 import { ReviewsList } from './components/ReviewsList';
@@ -93,6 +95,8 @@ export const App: React.FC = () => {
           works={portfolioWorks} 
           onSelectWork={(work) => setSelectedWork(work)} 
         />
+
+        <GallerySection manifest={galleryManifest as GalleryManifest} />
 
         <CommissionConfigurator
           config={commissionConfig}

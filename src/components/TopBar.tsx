@@ -79,6 +79,13 @@ export const TopBar: React.FC<TopBarProps> = ({
           <button 
             type="button" 
             className="nav-link"
+            onClick={() => onNavigateTo('gallery')}
+          >
+            Gallery
+          </button>
+          <button 
+            type="button" 
+            className="nav-link"
             onClick={() => onNavigateTo('commission')}
           >
             Commission

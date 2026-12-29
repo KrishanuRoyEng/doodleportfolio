@@ -73,6 +73,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateTo, onShowNotice }) =>
             <button 
               type="button" 
               className="footer-link-btn"
+              onClick={() => onNavigateTo('gallery')}
+            >
+              Gallery
+            </button>
+            <button 
+              type="button" 
+              className="footer-link-btn"
               onClick={() => onNavigateTo('commission')}
             >
               Commission

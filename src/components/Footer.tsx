@@ -1,8 +1,10 @@
 import React from 'react';
 import { 
   InstagramIcon, 
-  Mail01Icon 
+  Mail01Icon,
+  Message01Icon
 } from 'hugeicons-react';
+import { ARTIST_PHONE_DISPLAY, ARTIST_WHATSAPP_NUMBER } from '../utils/pricing';
 
 interface FooterProps {
   avatarUrl?: string;
@@ -53,6 +55,15 @@ export const Footer: React.FC<FooterProps> = ({
             >
               <InstagramIcon size={14} />
               <span>Instagram studio</span>
+            </a>
+            <a
+              href={`https://wa.me/${ARTIST_WHATSAPP_NUMBER}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary btn-sm"
+            >
+              <Message01Icon size={14} />
+              <span>WhatsApp {ARTIST_PHONE_DISPLAY}</span>
             </a>
             <button
               type="button"

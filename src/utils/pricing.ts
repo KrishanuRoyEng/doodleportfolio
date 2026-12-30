@@ -1,81 +1,74 @@
-import type { CommissionConfig, PriceBreakdown } from '../types';
+import type { CommissionConfig, CommissionOccasion, PriceBreakdown } from '../types';
+
+export const ARTIST_WHATSAPP_NUMBER = '918780538494';
+export const ARTIST_PHONE_DISPLAY = '+91 87805 38494';
+export const ESTIMATED_DELIVERY_WINDOW = '15–17 days';
 
 export const FORMAT_DETAILS = {
-  'Mini Art Card (A6)': {
-    basePriceInr: 999,
-    baseDays: 3,
-    size: '10.5 x 14.8 cm',
-    paper: '300 GSM Cotton Rag',
-    description: 'Original hand-inked illustration on archival postcard-weight paper. Ideal for desks, gifts, and personal bookmarks.'
+  'Individual A6 Doodle': {
+    size: '10.5 × 14.8 cm (A6)',
+    description:
+      'Single hand-drawn original physical doodle plus a high-resolution digital picture of the completed artwork.'
   },
-  'Original Artwork (A5)': {
-    basePriceInr: 1899,
-    baseDays: 5,
-    size: '14.8 x 21.0 cm',
-    paper: '300 GSM Cold-Pressed Board',
-    description: 'Full hand-drawn character, couple, or pet illustration painted with traditional gouache and pigment fine-liners.'
-  },
-  'Framed Masterpiece (A4)': {
-    basePriceInr: 3499,
-    baseDays: 8,
-    size: '21.0 x 29.7 cm',
-    paper: '300 GSM Arches Cotton Board',
-    description: 'Detailed multi-layer original artwork with full interior room props, furniture, and environmental scenery.'
+  'A3 Sheet (Up to 4 A6 Doodles)': {
+    size: '29.7 × 42.0 cm (A3)',
+    description:
+      'Up to 4 individual A6-size doodles arranged on one A3 sheet. Each doodle is priced separately according to its requirements.'
   }
 } as const;
 
-export const SUBJECT_UNIT_PRICE_INR = 500;
+export const OCCASION_OPTIONS: CommissionOccasion[] = [
+  'Couple Doodle',
+  'Family Doodle',
+  'Friends & Group Doodle',
+  'Birthday & Anniversary',
+  'Custom Scene / Memory',
+  'Individual Portrait'
+];
 
-export const BACKGROUND_PRICES_INR = {
-  'Clean Paper Wash': 0,
-  'Floral & Hand Botanicals': 450,
-  'Detailed Gouache Room': 950
+export const PACKAGING_DETAILS = {
+  'Small Order (Plastic Packaging)': {
+    priceInr: 180,
+    rangeLabel: '₹180',
+    description: 'Protective plastic packaging for small individual doodle orders.'
+  },
+  'Bigger Order (Box Packaging)': {
+    priceInr: 250,
+    rangeLabel: '₹250–₹290',
+    description: 'Sturdy box packaging for larger or multi-doodle orders (₹250–₹290 depending on size).'
+  }
 } as const;
 
-export const COMMERCIAL_FEE_INR = 1500;
-export const TEAK_FRAME_FEE_INR = 750;
-export const GIFT_NOTE_FEE_INR = 350;
-export const EXPRESS_COURIER_FEE_INR = 450;
+export function getBaseDoodlePriceForPeople(peopleCount: number): number {
+  const clamped = Math.max(1, Math.min(10, Math.round(peopleCount)));
+  if (clamped === 1) return 99;
+  if (clamped <= 6) return clamped * 100;
+  // 7 to 10 people: ₹600 for 6 + ₹50 per additional person
+  return 600 + (clamped - 6) * 50;
+}
 
 export function calculateCommissionPrice(config: CommissionConfig): PriceBreakdown {
-  const formatInfo = FORMAT_DETAILS[config.format];
-  const basePriceInr = formatInfo.basePriceInr;
-  const extraSubjectsCount = Math.max(0, config.subjectCount - 1);
-  const extraSubjectsPriceInr = extraSubjectsCount * SUBJECT_UNIT_PRICE_INR;
-  const backgroundPriceInr = BACKGROUND_PRICES_INR[config.backgroundType];
-  const commercialFeeInr = config.usageRights === 'Commercial & Publishing' ? COMMERCIAL_FEE_INR : 0;
-  const teakWoodFrameFeeInr = config.teakWoodFrame ? TEAK_FRAME_FEE_INR : 0;
-  const giftWrappingFeeInr = config.giftWrappingNote ? GIFT_NOTE_FEE_INR : 0;
-  const expressCourierFeeInr = config.expressTrackedCourier ? EXPRESS_COURIER_FEE_INR : 0;
+  const people = Math.max(1, Math.min(10, Math.round(config.peopleCount)));
+  const baseForPeople = getBaseDoodlePriceForPeople(people);
 
-  const totalCostInr =
-    basePriceInr +
-    extraSubjectsPriceInr +
-    backgroundPriceInr +
-    commercialFeeInr +
-    teakWoodFrameFeeInr +
-    giftWrappingFeeInr +
-    expressCourierFeeInr;
+  // For 1 person, Detailed doodle is ₹150 (vs ₹99 Simple)
+  const detailUpgradeInr =
+    people === 1 && config.detailLevel === 'Detailed Doodle (Background & Extras)'
+      ? 51
+      : 0;
 
-  let estimatedDays = formatInfo.baseDays + extraSubjectsCount;
-  if (config.backgroundType === 'Floral & Hand Botanicals') estimatedDays += 1;
-  if (config.backgroundType === 'Detailed Gouache Room') estimatedDays += 2;
-  if (config.teakWoodFrame) estimatedDays += 1;
-
-  if (config.expressTrackedCourier) {
-    estimatedDays = Math.max(3, Math.ceil(estimatedDays * 0.65));
-  }
+  const doodlePriceInr = baseForPeople;
+  const pkg = PACKAGING_DETAILS[config.packagingTier];
+  const shippingPackagingInr = pkg.priceInr;
+  const totalCostInr = doodlePriceInr + detailUpgradeInr + shippingPackagingInr;
 
   return {
-    basePriceInr,
-    extraSubjectsPriceInr,
-    backgroundPriceInr,
-    commercialFeeInr,
-    teakWoodFrameFeeInr,
-    giftWrappingFeeInr,
-    expressCourierFeeInr,
+    doodlePriceInr,
+    detailUpgradeInr,
+    shippingPackagingInr,
+    shippingPackagingLabel: pkg.rangeLabel,
     totalCostInr,
-    estimatedTurnaroundDays: estimatedDays
+    estimatedDeliveryWindow: ESTIMATED_DELIVERY_WINDOW
   };
 }
 

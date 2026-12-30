@@ -1,24 +1,27 @@
+import React from 'react';
 import { 
   Invoice01Icon, 
   Clock01Icon, 
   CheckmarkCircle01Icon, 
-  ArrowRight01Icon 
+  ArrowRight01Icon,
+  Message01Icon
 } from 'hugeicons-react';
 import type { 
   CommissionConfig, 
   CommissionFormat, 
-  BackgroundType, 
-  UsageType, 
+  CommissionOccasion,
+  DoodleDetailLevel,
+  PackagingTier,
   PriceBreakdown 
 } from '../types';
 import { 
+  ARTIST_PHONE_DISPLAY,
+  ARTIST_WHATSAPP_NUMBER,
+  ESTIMATED_DELIVERY_WINDOW,
   FORMAT_DETAILS, 
-  SUBJECT_UNIT_PRICE_INR, 
-  BACKGROUND_PRICES_INR, 
-  COMMERCIAL_FEE_INR, 
-  TEAK_FRAME_FEE_INR, 
-  GIFT_NOTE_FEE_INR, 
-  EXPRESS_COURIER_FEE_INR,
+  OCCASION_OPTIONS,
+  PACKAGING_DETAILS,
+  getBaseDoodlePriceForPeople,
   formatInr 
 } from '../utils/pricing';
 
@@ -39,31 +42,29 @@ export const CommissionConfigurator: React.FC<CommissionConfiguratorProps> = ({
     onChangeConfig((prev) => ({ ...prev, format }));
   };
 
-  const handleSubjectChange = (count: number) => {
-    onChangeConfig((prev) => ({ ...prev, subjectCount: count }));
+  const handleOccasionChange = (occasion: CommissionOccasion) => {
+    onChangeConfig((prev) => ({ ...prev, occasion }));
   };
 
-  const handleBackgroundChange = (bg: BackgroundType) => {
-    onChangeConfig((prev) => ({ ...prev, backgroundType: bg }));
+  const handlePeopleChange = (count: number) => {
+    onChangeConfig((prev) => ({ ...prev, peopleCount: count }));
   };
 
-  const handleUsageChange = (usage: UsageType) => {
-    onChangeConfig((prev) => ({ ...prev, usageRights: usage }));
+  const handleDetailChange = (detailLevel: DoodleDetailLevel) => {
+    onChangeConfig((prev) => ({ ...prev, detailLevel }));
   };
 
-  const handleToggleAddon = (field: 'teakWoodFrame' | 'giftWrappingNote' | 'expressTrackedCourier') => {
-    onChangeConfig((prev) => ({ ...prev, [field]: !prev[field] }));
+  const handlePackagingChange = (packagingTier: PackagingTier) => {
+    onChangeConfig((prev) => ({ ...prev, packagingTier }));
   };
 
   const handleReset = () => {
     onChangeConfig(() => ({
-      format: 'Original Artwork (A5)',
-      subjectCount: 1,
-      backgroundType: 'Clean Paper Wash',
-      usageRights: 'Personal Keepsake',
-      teakWoodFrame: false,
-      giftWrappingNote: false,
-      expressTrackedCourier: false
+      format: 'Individual A6 Doodle',
+      occasion: 'Couple Doodle',
+      peopleCount: 2,
+      detailLevel: 'Simple Doodle',
+      packagingTier: 'Small Order (Plastic Packaging)'
     }));
   };
 
@@ -71,23 +72,23 @@ export const CommissionConfigurator: React.FC<CommissionConfiguratorProps> = ({
     <section id="commission" className="configurator-section">
       <div className="container">
         <div className="section-head">
-          <span className="section-label">Real-Time Commission Calculator</span>
+          <span className="section-label">Commission Pricing &amp; Calculator</span>
           <h2 className="section-title">Configure Commission</h2>
           <p className="section-desc">
-            Select physical paper size, subject count, background detail, and framing options to calculate an immediate itemized cost in INR.
+            Select paper format, commission type, number of people (up to 10 in one frame), detail level, and shipping packaging to calculate your exact quote in INR.
           </p>
         </div>
 
         <div className="configurator-grid">
           {/* Controls Column */}
           <div className="configurator-controls">
-            {/* Step 1: Format / Paper Size */}
+            {/* Step 1: Paper Format */}
             <div className="config-block">
               <div className="config-block-header">
                 <span className="block-step font-mono">01</span>
                 <div>
-                  <h3 className="block-title">Format &amp; Paper Dimension</h3>
-                  <div className="block-subtitle">Choose physical original artwork size on 300 GSM cotton paper.</div>
+                  <h3 className="block-title">Paper Size &amp; Sheet Layout</h3>
+                  <div className="block-subtitle">Individual A6 doodle or up to 4 separate A6 doodles on a single A3 sheet.</div>
                 </div>
               </div>
 
@@ -104,14 +105,13 @@ export const CommissionConfigurator: React.FC<CommissionConfiguratorProps> = ({
                     >
                       <div className="format-card-top">
                         <span className="format-name">{fmt}</span>
-                        <span className="format-price font-mono">{formatInr(details.basePriceInr)}</span>
                       </div>
-                      <div className="format-spec font-mono">{details.size} · {details.paper}</div>
+                      <div className="format-spec font-mono">{details.size}</div>
                       <p className="format-desc">{details.description}</p>
                       <div className="format-footer">
                         <span className="format-days font-mono">
                           <Clock01Icon size={12} />
-                          {details.baseDays} days dispatch
+                          {ESTIMATED_DELIVERY_WINDOW} delivery
                         </span>
                         {isSelected && (
                           <span className="selected-indicator">
@@ -126,174 +126,183 @@ export const CommissionConfigurator: React.FC<CommissionConfiguratorProps> = ({
               </div>
             </div>
 
-            {/* Step 2: Subject Count */}
+            {/* Step 2: People in Frame */}
             <div className="config-block">
               <div className="config-block-header">
                 <span className="block-step font-mono">02</span>
                 <div>
-                  <h3 className="block-title">Subject Count</h3>
-                  <div className="block-subtitle">1 subject included in base tier. Each additional character or pet is +{formatInr(SUBJECT_UNIT_PRICE_INR)}.</div>
+                  <h3 className="block-title">People in the Same Frame (Up to 10)</h3>
+                  <div className="block-subtitle">
+                    1 person: ₹99 simple / ₹150 detailed · 2–6 people: ₹100/person · 7–10 people: +₹50 per additional person.
+                  </div>
                 </div>
               </div>
 
-              <div className="subject-stepper-row">
-                {[1, 2, 3, 4].map((count) => {
-                  const isSelected = config.subjectCount === count;
-                  const addCost = (count - 1) * SUBJECT_UNIT_PRICE_INR;
+              <div className="subject-stepper-row" style={{ gridTemplateColumns: 'repeat(5, minmax(0, 1fr))' }}>
+                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((count) => {
+                  const isSelected = config.peopleCount === count;
+                  const price = getBaseDoodlePriceForPeople(count);
                   return (
                     <button
                       key={count}
                       type="button"
                       className={`stepper-btn ${isSelected ? 'stepper-btn-selected' : ''}`}
-                      onClick={() => handleSubjectChange(count)}
+                      onClick={() => handlePeopleChange(count)}
                     >
                       <div className="stepper-count font-mono">{count}</div>
-                      <div className="stepper-label">{count === 1 ? '1 Subject' : `${count} Subjects`}</div>
-                      <div className="stepper-cost font-mono">
-                        {addCost === 0 ? 'Included' : `+${formatInr(addCost)}`}
-                      </div>
+                      <div className="stepper-label">{count === 1 ? 'Person' : 'People'}</div>
+                      <div className="stepper-cost font-mono">{formatInr(price)}</div>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Step 3: Background Type */}
+            {/* Step 3: Detail Level & Commission Type */}
             <div className="config-block">
               <div className="config-block-header">
                 <span className="block-step font-mono">03</span>
                 <div>
-                  <h3 className="block-title">Background Medium</h3>
-                  <div className="block-subtitle">Traditional watercolor or gouache background depth.</div>
+                  <h3 className="block-title">Detail Level &amp; Commission Type</h3>
+                  <div className="block-subtitle">Choose simple vs. detailed (for 1 person) and your commission category.</div>
                 </div>
               </div>
 
-              <div className="segment-grid">
-                {(['Clean Paper Wash', 'Floral & Hand Botanicals', 'Detailed Gouache Room'] as BackgroundType[]).map((bg) => {
-                  const isSelected = config.backgroundType === bg;
-                  const cost = BACKGROUND_PRICES_INR[bg];
+              <div className="usage-row" style={{ marginBottom: '12px' }}>
+                {(['Simple Doodle', 'Detailed Doodle (Background & Extras)'] as DoodleDetailLevel[]).map((lvl) => {
+                  const isSelected = config.detailLevel === lvl;
+                  const feeLabel =
+                    config.peopleCount === 1
+                      ? lvl === 'Simple Doodle'
+                        ? '₹99'
+                        : '₹150 (+₹51)'
+                      : 'Included in frame rate';
                   return (
                     <button
-                      key={bg}
-                      type="button"
-                      className={`segment-card ${isSelected ? 'segment-card-selected' : ''}`}
-                      onClick={() => handleBackgroundChange(bg)}
-                    >
-                      <div className="segment-card-top">
-                        <span className="segment-title">{bg}</span>
-                        <span className="segment-cost font-mono">
-                          {cost === 0 ? '+₹0' : `+${formatInr(cost)}`}
-                        </span>
-                      </div>
-                      <div className="segment-detail">
-                        {bg === 'Clean Paper Wash' && 'Soft watercolor wash tinting the heavy archival cotton paper.'}
-                        {bg === 'Floral & Hand Botanicals' && 'Hand-drawn leafy vines, blossoms, stars, and ink accents.'}
-                        {bg === 'Detailed Gouache Room' && 'Opaque gouache indoor room, bookshelves, furniture, and window scene.'}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Step 4: Usage Rights */}
-            <div className="config-block">
-              <div className="config-block-header">
-                <span className="block-step font-mono">04</span>
-                <div>
-                  <h3 className="block-title">Usage &amp; Display License</h3>
-                  <div className="block-subtitle">Personal heirloom display or commercial reproduction rights.</div>
-                </div>
-              </div>
-
-              <div className="usage-row">
-                {(['Personal Keepsake', 'Commercial & Publishing'] as UsageType[]).map((usage) => {
-                  const isSelected = config.usageRights === usage;
-                  return (
-                    <button
-                      key={usage}
+                      key={lvl}
                       type="button"
                       className={`usage-card ${isSelected ? 'usage-card-selected' : ''}`}
-                      onClick={() => handleUsageChange(usage)}
+                      onClick={() => handleDetailChange(lvl)}
                     >
                       <div className="usage-card-top">
-                        <span className="usage-title">{usage}</span>
-                        <span className="usage-fee font-mono">
-                          {usage === 'Personal Keepsake' ? 'Standard (₹0)' : `+${formatInr(COMMERCIAL_FEE_INR)}`}
-                        </span>
+                        <span className="usage-title">{lvl}</span>
+                        <span className="usage-fee font-mono">{feeLabel}</span>
                       </div>
                       <p className="usage-desc">
-                        {usage === 'Personal Keepsake' 
-                          ? 'Physical home display, personal wall framing, private gift, or social profile photograph.' 
-                          : 'Full reproduction rights: book illustrations, product packaging, cafe branding, or merchandise distribution.'}
+                        {lvl === 'Simple Doodle'
+                          ? 'Clean, expressive hand-drawn doodle portrait with minimal accents.'
+                          : 'Includes background elements and additional personalised details.'}
                       </p>
                     </button>
                   );
                 })}
               </div>
+
+              <div className="segment-grid">
+                {OCCASION_OPTIONS.map((occ) => {
+                  const isSelected = config.occasion === occ;
+                  return (
+                    <button
+                      key={occ}
+                      type="button"
+                      className={`segment-card ${isSelected ? 'segment-card-selected' : ''}`}
+                      onClick={() => handleOccasionChange(occ)}
+                    >
+                      <div className="segment-card-top">
+                        <span className="segment-title">{occ}</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Step 5: Physical Deliverable Add-ons */}
+            {/* Step 4: Shipping & Packaging */}
+            <div className="config-block">
+              <div className="config-block-header">
+                <span className="block-step font-mono">04</span>
+                <div>
+                  <h3 className="block-title">Shipping &amp; Packaging</h3>
+                  <div className="block-subtitle">Includes both the original physical hand-drawn copy and a digital picture.</div>
+                </div>
+              </div>
+
+              <div className="usage-row">
+                {(Object.keys(PACKAGING_DETAILS) as PackagingTier[]).map((tier) => {
+                  const isSelected = config.packagingTier === tier;
+                  const info = PACKAGING_DETAILS[tier];
+                  return (
+                    <button
+                      key={tier}
+                      type="button"
+                      className={`usage-card ${isSelected ? 'usage-card-selected' : ''}`}
+                      onClick={() => handlePackagingChange(tier)}
+                    >
+                      <div className="usage-card-top">
+                        <span className="usage-title">{tier}</span>
+                        <span className="usage-fee font-mono">{info.rangeLabel}</span>
+                      </div>
+                      <p className="usage-desc">{info.description}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Step 5: Custom Concepts & Studio Policies */}
             <div className="config-block">
               <div className="config-block-header">
                 <span className="block-step font-mono">05</span>
                 <div>
-                  <h3 className="block-title">Physical Framing &amp; Delivery Add-ons</h3>
-                  <div className="block-subtitle">Handcrafted timber framing, wax seal gifting, and insured courier.</div>
+                  <h3 className="block-title">Policies &amp; Custom Concepts</h3>
+                  <div className="block-subtitle">Important studio terms before placing your commission.</div>
                 </div>
               </div>
 
               <div className="addons-list">
-                <label className="form-checkbox-row">
-                  <input
-                    type="checkbox"
-                    checked={config.teakWoodFrame}
-                    onChange={() => handleToggleAddon('teakWoodFrame')}
-                  />
+                <div className="form-checkbox-row" style={{ cursor: 'default' }}>
                   <div className="checkbox-info">
                     <div className="checkbox-title-row">
-                      <span className="addon-name">Solid Teak Wood Frame &amp; Glass Mounting</span>
-                      <span className="addon-fee font-mono">+{formatInr(TEAK_FRAME_FEE_INR)}</span>
+                      <span className="addon-name">What You Receive</span>
                     </div>
                     <div className="checkbox-desc">
-                      Custom handmade natural teak frame with acid-free mount board and protective glass, ready to hang.
+                      An original physical, hand-drawn copy of your doodle plus a digital picture of the completed artwork.
                     </div>
                   </div>
-                </label>
+                </div>
 
-                <label className="form-checkbox-row">
-                  <input
-                    type="checkbox"
-                    checked={config.giftWrappingNote}
-                    onChange={() => handleToggleAddon('giftWrappingNote')}
-                  />
+                <div className="form-checkbox-row" style={{ cursor: 'default' }}>
                   <div className="checkbox-info">
                     <div className="checkbox-title-row">
-                      <span className="addon-name">Handwritten Calligraphy Note &amp; Wax-Sealed Wrapping</span>
-                      <span className="addon-fee font-mono">+{formatInr(GIFT_NOTE_FEE_INR)}</span>
+                      <span className="addon-name">Payment &amp; Revisions Policy</span>
                     </div>
                     <div className="checkbox-desc">
-                      Packaged in kraft paper tied with jute twine, dried botanical flora, and an authentic wax seal stamp.
+                      Full payment is required in advance before starting. Manageable revision requests are free of charge, though changes impossible on the existing hand-drawn illustration cannot be guaranteed.
                     </div>
                   </div>
-                </label>
+                </div>
 
-                <label className="form-checkbox-row">
-                  <input
-                    type="checkbox"
-                    checked={config.expressTrackedCourier}
-                    onChange={() => handleToggleAddon('expressTrackedCourier')}
-                  />
+                <a
+                  href={`https://wa.me/${ARTIST_WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                    'Hi Akansha! I would like to discuss a custom doodle concept / special request.'
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="form-checkbox-row"
+                >
                   <div className="checkbox-info">
                     <div className="checkbox-title-row">
-                      <span className="addon-name">Express Tracked Courier (BlueDart / DTDC Air)</span>
-                      <span className="addon-fee font-mono">+{formatInr(EXPRESS_COURIER_FEE_INR)}</span>
+                      <span className="addon-name" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                        <Message01Icon size={15} />
+                        Custom Concepts or Special Requests?
+                      </span>
+                      <span className="addon-fee font-mono">{ARTIST_PHONE_DISPLAY}</span>
                     </div>
                     <div className="checkbox-desc">
-                      Priority dispatch with rigid corner-board protection, heavy bubble wrap, and insured tracking.
+                      Contact Akansha directly on WhatsApp at 8780538494 to discuss custom scenes, recreated memories, or multi-doodle A3 sheets.
                     </div>
                   </div>
-                </label>
+                </a>
               </div>
             </div>
           </div>
@@ -320,62 +329,29 @@ export const CommissionConfigurator: React.FC<CommissionConfiguratorProps> = ({
                   <span className="breakdown-name">
                     {config.format}
                   </span>
-                  <span className="breakdown-val font-mono">{formatInr(priceBreakdown.basePriceInr)}</span>
+                  <span className="breakdown-val font-mono">{config.occasion}</span>
                 </div>
 
                 <div className="breakdown-row">
                   <span className="breakdown-name">
-                    Subjects ({config.subjectCount} {config.subjectCount === 1 ? 'subject' : 'subjects'})
+                    {config.peopleCount} {config.peopleCount === 1 ? 'person' : 'people'} in frame
                   </span>
-                  <span className="breakdown-val font-mono">
-                    {priceBreakdown.extraSubjectsPriceInr === 0 
-                      ? 'Included' 
-                      : `+${formatInr(priceBreakdown.extraSubjectsPriceInr)}`}
-                  </span>
+                  <span className="breakdown-val font-mono">{formatInr(priceBreakdown.doodlePriceInr)}</span>
                 </div>
+
+                {priceBreakdown.detailUpgradeInr > 0 && (
+                  <div className="breakdown-row breakdown-addon">
+                    <span className="breakdown-name">Detailed Doodle Upgrade</span>
+                    <span className="breakdown-val font-mono">+{formatInr(priceBreakdown.detailUpgradeInr)}</span>
+                  </div>
+                )}
 
                 <div className="breakdown-row">
                   <span className="breakdown-name">
-                    Background ({config.backgroundType})
+                    {config.packagingTier}
                   </span>
-                  <span className="breakdown-val font-mono">
-                    {priceBreakdown.backgroundPriceInr === 0 
-                      ? '+₹0' 
-                      : `+${formatInr(priceBreakdown.backgroundPriceInr)}`}
-                  </span>
+                  <span className="breakdown-val font-mono">{priceBreakdown.shippingPackagingLabel}</span>
                 </div>
-
-                <div className="breakdown-row">
-                  <span className="breakdown-name">
-                    Usage License
-                  </span>
-                  <span className="breakdown-val font-mono">
-                    {priceBreakdown.commercialFeeInr === 0 
-                      ? '+₹0' 
-                      : `+${formatInr(priceBreakdown.commercialFeeInr)}`}
-                  </span>
-                </div>
-
-                {config.teakWoodFrame && (
-                  <div className="breakdown-row breakdown-addon">
-                    <span className="breakdown-name">Teak Wood Glass Frame</span>
-                    <span className="breakdown-val font-mono">+{formatInr(priceBreakdown.teakWoodFrameFeeInr)}</span>
-                  </div>
-                )}
-
-                {config.giftWrappingNote && (
-                  <div className="breakdown-row breakdown-addon">
-                    <span className="breakdown-name">Calligraphy &amp; Wax Seal</span>
-                    <span className="breakdown-val font-mono">+{formatInr(priceBreakdown.giftWrappingFeeInr)}</span>
-                  </div>
-                )}
-
-                {config.expressTrackedCourier && (
-                  <div className="breakdown-row breakdown-addon">
-                    <span className="breakdown-name">Express Air Courier</span>
-                    <span className="breakdown-val font-mono">+{formatInr(priceBreakdown.expressCourierFeeInr)}</span>
-                  </div>
-                )}
               </div>
 
               <div className="turnaround-estimate-box">
@@ -383,17 +359,17 @@ export const CommissionConfigurator: React.FC<CommissionConfiguratorProps> = ({
                   <Clock01Icon size={16} />
                 </div>
                 <div>
-                  <div className="turnaround-label">Estimated Dispatch Schedule</div>
+                  <div className="turnaround-label">Estimated Delivery Time</div>
                   <div className="turnaround-value font-mono">
-                    {priceBreakdown.estimatedTurnaroundDays} business days to courier dispatch
+                    {priceBreakdown.estimatedDeliveryWindow} (Physical + Digital copy)
                   </div>
                 </div>
               </div>
 
               <div className="total-calculation-box">
                 <div className="total-meta">
-                  <span className="total-label">Total Commission Cost</span>
-                  <span className="total-tax-note">Fixed price in INR (₹)</span>
+                  <span className="total-label">Estimated Total</span>
+                  <span className="total-tax-note">Full advance payment · INR (₹)</span>
                 </div>
                 <div className="total-number font-mono">
                   {formatInr(priceBreakdown.totalCostInr)}
@@ -413,7 +389,7 @@ export const CommissionConfigurator: React.FC<CommissionConfiguratorProps> = ({
 
               <div className="summary-guarantee-note">
                 <p>
-                  Includes 2 pencil sketch review rounds prior to inking. 50% deposit required upon sketch approval. Shipped with protective wooden backing across India.
+                  Includes original physical doodle + digital picture. Full payment required in advance. Manageable revisions are free of charge.
                 </p>
               </div>
             </div>

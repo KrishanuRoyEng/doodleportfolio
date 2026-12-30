@@ -4,6 +4,7 @@ import {
   CheckmarkCircle01Icon, 
   Copy01Icon, 
   Mail01Icon,
+  Message01Icon,
   Tick01Icon 
 } from 'hugeicons-react';
 import type { 
@@ -11,7 +12,7 @@ import type {
   PriceBreakdown, 
   RequestSubmissionData 
 } from '../types';
-import { formatInr } from '../utils/pricing';
+import { ARTIST_PHONE_DISPLAY, ARTIST_WHATSAPP_NUMBER, formatInr } from '../utils/pricing';
 
 interface RequestFormProps {
   config: CommissionConfig;
@@ -50,14 +51,14 @@ Client: ${data.clientName}
 Email: ${data.email}
 WhatsApp: ${data.phoneWhatsapp}
 Shipping Destination: ${data.shippingCity}
-Format: ${data.config.format}
-Subjects: ${data.config.subjectCount}
-Background: ${data.config.backgroundType}
-Framing: ${data.config.teakWoodFrame ? 'Teak Wood Glass Frame' : 'Unframed Mount'}
-Packaging: ${data.config.giftWrappingNote ? 'Wax-Sealed Calligraphy Gift Wrapping' : 'Standard Rigid Board'}
-Courier: ${data.config.expressTrackedCourier ? 'Express Air' : 'Standard Insured'}
-Total Quote: ${formatInr(data.priceBreakdown.totalCostInr)} INR
-Dispatch Target: ${data.priceBreakdown.estimatedTurnaroundDays} business days
+Paper Layout: ${data.config.format}
+Commission Type: ${data.config.occasion}
+People in Frame: ${data.config.peopleCount}
+Detail Level: ${data.config.peopleCount === 1 ? data.config.detailLevel : 'Standard multi-person frame'}
+Shipping & Packaging: ${data.config.packagingTier} (${data.priceBreakdown.shippingPackagingLabel})
+Estimated Total: ${formatInr(data.priceBreakdown.totalCostInr)} INR (Full advance payment)
+Delivery Window: ${data.priceBreakdown.estimatedDeliveryWindow}
+Includes: Original physical copy + digital picture
 Reference URL: ${data.referenceUrl}
 Deadline: ${data.deadlineDate || 'Flexible'}
 Notes: ${data.projectNotes || 'None'}`;
@@ -121,13 +122,12 @@ Notes: ${data.projectNotes || 'None'}`;
           whatsapp: newSubmission.phoneWhatsapp,
           shippingCity: newSubmission.shippingCity,
           format: newSubmission.config.format,
-          subjectCount: newSubmission.config.subjectCount,
-          backgroundType: newSubmission.config.backgroundType,
-          teakWoodFrame: newSubmission.config.teakWoodFrame ? 'Yes' : 'No',
-          giftWrappingNote: newSubmission.config.giftWrappingNote ? 'Yes' : 'No',
-          expressTrackedCourier: newSubmission.config.expressTrackedCourier ? 'Yes' : 'No',
+          occasion: newSubmission.config.occasion,
+          peopleCount: newSubmission.config.peopleCount,
+          detailLevel: newSubmission.config.peopleCount === 1 ? newSubmission.config.detailLevel : 'Frame rate',
+          packagingTier: `${newSubmission.config.packagingTier} (${newSubmission.priceBreakdown.shippingPackagingLabel})`,
           totalQuoteInr: `${formatInr(newSubmission.priceBreakdown.totalCostInr)} INR`,
-          estimatedTurnaroundDays: `${newSubmission.priceBreakdown.estimatedTurnaroundDays} business days`,
+          estimatedDelivery: newSubmission.priceBreakdown.estimatedDeliveryWindow,
           referenceUrl: newSubmission.referenceUrl,
           deadlineDate: newSubmission.deadlineDate || 'Flexible',
           projectNotes: newSubmission.projectNotes || 'None'
@@ -222,9 +222,9 @@ Notes: ${data.projectNotes || 'None'}`;
               <div className="guidance-step">
                 <div className="guidance-step-num font-mono">2</div>
                 <div>
-                  <div className="guidance-step-title">What you should do next:</div>
+                  <div className="guidance-step-title">Advance Payment &amp; Confirmation:</div>
                   <div className="guidance-step-desc">
-                    Check your email at <strong>{submittedData.email}</strong> and WhatsApp at <strong>{submittedData.phoneWhatsapp}</strong>. Akansha will verify your reference photos and dispatch invoice {submittedData.referenceId} with UPI / Net Banking details within 24 hours.
+                    Full payment is required in advance before starting the commission. Akansha will review your reference photos and connect with you via email ({submittedData.email}) or WhatsApp ({ARTIST_PHONE_DISPLAY}).
                   </div>
                 </div>
               </div>
@@ -232,9 +232,9 @@ Notes: ${data.projectNotes || 'None'}`;
               <div className="guidance-step">
                 <div className="guidance-step-num font-mono">3</div>
                 <div>
-                  <div className="guidance-step-title">Hand-drawing &amp; Courier dispatch:</div>
+                  <div className="guidance-step-title">Hand-drawing &amp; Delivery ({submittedData.priceBreakdown.estimatedDeliveryWindow}):</div>
                   <div className="guidance-step-desc">
-                    Pencil sketches will be shared on WhatsApp for approval. Once confirmed, ink and gouache are applied, packed in rigid protective backing, and dispatched to {submittedData.shippingCity}.
+                    Manageable changes are free of charge (where possible on the existing drawing). Once finished, you receive a digital picture plus the original physical doodle shipped to {submittedData.shippingCity}.
                   </div>
                 </div>
               </div>
@@ -260,20 +260,20 @@ Notes: ${data.projectNotes || 'None'}`;
                 <span className="row-v">{submittedData.shippingCity}</span>
               </div>
               <div className="table-row">
-                <span className="row-k">Physical Sheet Size</span>
+                <span className="row-k">Paper Size &amp; Layout</span>
                 <span className="row-v">{submittedData.config.format}</span>
               </div>
               <div className="table-row">
-                <span className="row-k">Subject Count</span>
-                <span className="row-v">{submittedData.config.subjectCount}</span>
+                <span className="row-k">Commission Type</span>
+                <span className="row-v">{submittedData.config.occasion}</span>
               </div>
               <div className="table-row">
-                <span className="row-k">Background Medium</span>
-                <span className="row-v">{submittedData.config.backgroundType}</span>
+                <span className="row-k">People in Frame</span>
+                <span className="row-v">{submittedData.config.peopleCount} {submittedData.config.peopleCount === 1 ? `(${submittedData.config.detailLevel})` : 'people'}</span>
               </div>
               <div className="table-row">
-                <span className="row-k">Teak Wood Frame</span>
-                <span className="row-v">{submittedData.config.teakWoodFrame ? 'Yes (Glass Mounted)' : 'No (Archival Board)'}</span>
+                <span className="row-k">Shipping &amp; Packaging</span>
+                <span className="row-v">{submittedData.config.packagingTier} ({submittedData.priceBreakdown.shippingPackagingLabel})</span>
               </div>
               <div className="table-row">
                 <span className="row-k">Photo Reference Link</span>
@@ -290,19 +290,31 @@ Notes: ${data.projectNotes || 'None'}`;
                 </div>
               )}
               <div className="table-row table-row-total">
-                <span className="row-k">Total Physical Commission Quote</span>
+                <span className="row-k">Estimated Total (Advance Payment)</span>
                 <span className="row-v font-mono total-cost-val">
-                  {formatInr(submittedData.priceBreakdown.totalCostInr)} INR ({submittedData.priceBreakdown.estimatedTurnaroundDays} business days to dispatch)
+                  {formatInr(submittedData.priceBreakdown.totalCostInr)} INR ({submittedData.priceBreakdown.estimatedDeliveryWindow} delivery)
                 </span>
               </div>
             </div>
 
             <div className="confirmation-actions">
               <a
+                href={`https://wa.me/${ARTIST_WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                  buildSummaryText(submittedData)
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary"
+              >
+                <Message01Icon size={16} />
+                <span>Send on WhatsApp ({ARTIST_PHONE_DISPLAY})</span>
+              </a>
+
+              <a
                 href={`mailto:${artistEmail}?subject=${encodeURIComponent(
                   `Commission Request ${submittedData.referenceId} — ${submittedData.clientName}`
                 )}&body=${encodeURIComponent(buildSummaryText(submittedData))}`}
-                className="btn btn-primary"
+                className="btn btn-secondary"
               >
                 <Mail01Icon size={16} />
                 <span>Send via Email</span>
@@ -334,7 +346,7 @@ Notes: ${data.projectNotes || 'None'}`;
               <div className="banner-left">
                 <span className="banner-badge font-mono">Active Configuration</span>
                 <div className="banner-specs">
-                  <strong>{config.format}</strong> · {config.subjectCount} {config.subjectCount === 1 ? 'subject' : 'subjects'} · {config.backgroundType} · {config.teakWoodFrame ? 'Framed' : 'Unframed'}
+                  <strong>{config.format}</strong> · {config.occasion} · {config.peopleCount} {config.peopleCount === 1 ? 'person' : 'people'} · {config.packagingTier}
                 </div>
               </div>
 
@@ -475,7 +487,7 @@ Notes: ${data.projectNotes || 'None'}`;
 
               <div className="form-submit-row">
                 <div className="submit-disclaimer">
-                  No immediate payment taken. An official invoice with UPI / Net Banking deposit details will be sent to your email and WhatsApp after Akansha reviews your photos.
+                  Full payment is required in advance before starting. Estimated delivery time is 15–17 days (includes physical doodle + digital picture). For custom concepts, WhatsApp {ARTIST_PHONE_DISPLAY}.
                 </div>
                 <button type="submit" className="btn btn-primary btn-lg" disabled={isSubmitting}>
                   <span>{isSubmitting ? 'Sending request...' : 'Submit commission request'}</span>

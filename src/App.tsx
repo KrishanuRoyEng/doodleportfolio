@@ -36,13 +36,11 @@ export const App: React.FC = () => {
   };
 
   const [commissionConfig, setCommissionConfig] = useState<CommissionConfig>({
-    format: 'Original Artwork (A5)',
-    subjectCount: 1,
-    backgroundType: 'Clean Paper Wash',
-    usageRights: 'Personal Keepsake',
-    teakWoodFrame: false,
-    giftWrappingNote: false,
-    expressTrackedCourier: false
+    format: 'Individual A6 Doodle',
+    occasion: 'Couple Doodle',
+    peopleCount: 2,
+    detailLevel: 'Simple Doodle',
+    packagingTier: 'Small Order (Plastic Packaging)'
   });
 
   const priceBreakdown = useMemo(() => {

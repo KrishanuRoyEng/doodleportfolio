@@ -40,10 +40,7 @@ export const WorkDetailModal: React.FC<WorkDetailModalProps> = ({
   if (!work) return null;
 
   const handleCommissionClick = () => {
-    const formatToSelect: CommissionFormat = 
-      work.format === 'Handmade Sticker Sheet' 
-        ? 'Original Artwork (A5)' 
-        : work.format;
+    const formatToSelect: CommissionFormat = 'Individual A6 Doodle';
     onSelectFormat(formatToSelect);
     onClose();
   };

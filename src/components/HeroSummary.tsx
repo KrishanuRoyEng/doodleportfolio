@@ -28,7 +28,7 @@ export const HeroSummary: React.FC<HeroSummaryProps> = ({
               </span>
               <span className="badge">
                 <Clock01Icon size={14} />
-                <span>Hand-inked &amp; dispatched in 3–5 business days</span>
+                <span>Hand-drawn &amp; delivered in 15–17 days</span>
               </span>
             </div>
 
@@ -37,7 +37,7 @@ export const HeroSummary: React.FC<HeroSummaryProps> = ({
             </h1>
 
             <p className="hero-summary-text">
-              Handmade physical doodle art, character portraits, couple keepsakes, pet memories, and illustrated sticker sheets. Drawn with pigment fine-liners, artist gouache, and 300 GSM archival cotton paper.
+              Custom hand-drawn physical doodles for couples, families, friends, birthdays, anniversaries, and recreated memories. Every order includes both the original physical copy and a digital picture.
             </p>
 
             <div className="hero-actions">
@@ -72,23 +72,23 @@ export const HeroSummary: React.FC<HeroSummaryProps> = ({
 
             <div className="hero-metrics-strip">
               <div className="metric-cell">
-                <div className="metric-val font-mono">140+</div>
-                <div className="metric-label">Delivered physical originals</div>
+                <div className="metric-val font-mono">₹99</div>
+                <div className="metric-label">Starting 1-person simple doodle</div>
               </div>
               <div className="metric-divider"></div>
               <div className="metric-cell">
-                <div className="metric-val font-mono">300 GSM</div>
-                <div className="metric-label">100% cotton cold-pressed paper</div>
+                <div className="metric-val font-mono">Up to 10</div>
+                <div className="metric-label">People in a single frame</div>
               </div>
               <div className="metric-divider"></div>
               <div className="metric-cell">
-                <div className="metric-val font-mono">3 Slots</div>
-                <div className="metric-label">Active queue remaining</div>
+                <div className="metric-val font-mono">A6 / A3</div>
+                <div className="metric-label">Single A6 or up to 4 on A3 sheet</div>
               </div>
               <div className="metric-divider"></div>
               <div className="metric-cell">
-                <div className="metric-val font-mono">₹999</div>
-                <div className="metric-label">Starting postcard tier in INR</div>
+                <div className="metric-val font-mono">15–17 Days</div>
+                <div className="metric-label">Estimated order completion</div>
               </div>
             </div>
           </div>

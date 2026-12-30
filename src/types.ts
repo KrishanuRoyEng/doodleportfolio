@@ -1,22 +1,35 @@
 export type WorkCategory = 'All works' | 'Character' | 'Couple' | 'Pet' | 'Sticker sheet';
 
-export type CommissionFormat = 
+export type WorkFormat =
   | 'Mini Art Card (A6)'
   | 'Original Artwork (A5)'
   | 'Framed Masterpiece (A4)';
 
-export type BackgroundType = 
-  | 'Clean Paper Wash'
-  | 'Floral & Hand Botanicals'
-  | 'Detailed Gouache Room';
+export type CommissionFormat =
+  | 'Individual A6 Doodle'
+  | 'A3 Sheet (Up to 4 A6 Doodles)';
 
-export type UsageType = 'Personal Keepsake' | 'Commercial & Publishing';
+export type DoodleDetailLevel =
+  | 'Simple Doodle'
+  | 'Detailed Doodle (Background & Extras)';
+
+export type CommissionOccasion =
+  | 'Couple Doodle'
+  | 'Family Doodle'
+  | 'Friends & Group Doodle'
+  | 'Birthday & Anniversary'
+  | 'Custom Scene / Memory'
+  | 'Individual Portrait';
+
+export type PackagingTier =
+  | 'Small Order (Plastic Packaging)'
+  | 'Bigger Order (Box Packaging)';
 
 export interface WorkItem {
   id: string;
   title: string;
   category: 'Character' | 'Couple' | 'Pet' | 'Sticker sheet';
-  format: CommissionFormat | 'Handmade Sticker Sheet';
+  format: WorkFormat | 'Handmade Sticker Sheet';
   dimensions: string;
   medium: string;
   paperType: string;
@@ -30,24 +43,19 @@ export interface WorkItem {
 
 export interface CommissionConfig {
   format: CommissionFormat;
-  subjectCount: number;
-  backgroundType: BackgroundType;
-  usageRights: UsageType;
-  teakWoodFrame: boolean;
-  giftWrappingNote: boolean;
-  expressTrackedCourier: boolean;
+  occasion: CommissionOccasion;
+  peopleCount: number;
+  detailLevel: DoodleDetailLevel;
+  packagingTier: PackagingTier;
 }
 
 export interface PriceBreakdown {
-  basePriceInr: number;
-  extraSubjectsPriceInr: number;
-  backgroundPriceInr: number;
-  commercialFeeInr: number;
-  teakWoodFrameFeeInr: number;
-  giftWrappingFeeInr: number;
-  expressCourierFeeInr: number;
+  doodlePriceInr: number;
+  detailUpgradeInr: number;
+  shippingPackagingInr: number;
+  shippingPackagingLabel: string;
   totalCostInr: number;
-  estimatedTurnaroundDays: number;
+  estimatedDeliveryWindow: string;
 }
 
 export interface ReviewItem {

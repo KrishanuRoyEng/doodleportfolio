@@ -1,19 +1,18 @@
 :root {
-  --color-canvas: #FAF8FF;
+  --color-canvas: #FDF8F2;
   --color-surface: #FFFFFF;
-  --color-secondary-container: #F2EEFC;
-  --color-secondary-container-hover: #E7E0F7;
-  --color-primary-accent: #6E44FF;
-  --color-primary-accent-hover: #5932DF;
-  --color-primary-accent-active: #4724C4;
-  --color-primary-ink: #181523;
-  --color-muted-ink: #645F73;
-  --color-subtle-ink: #8A8599;
-  --color-neutral-border: #E4E2EB;
-  --color-neutral-border-strong: #D4D0DE;
-  --color-status-open-bg: #E3F8EB;
-  --color-status-open-ink: #106634;
-  --bg-pattern-url: url('/pattern-light.svg');
+  --color-secondary-container: #F5ECE1;
+  --color-secondary-container-hover: #EDE0D0;
+  --color-primary-accent: #D95D39;
+  --color-primary-accent-hover: #C04A28;
+  --color-primary-accent-active: #A63C1E;
+  --color-primary-ink: #231B18;
+  --color-muted-ink: #6B5D56;
+  --color-subtle-ink: #94847B;
+  --color-neutral-border: #E8DDD0;
+  --color-neutral-border-strong: #D6C6B4;
+  --color-status-open-bg: #E6F4EA;
+  --color-status-open-ink: #136B36;
 
   --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
@@ -27,21 +26,20 @@
 }
 
 [data-theme="dark"] {
-  --color-canvas: #121019;
-  --color-surface: #191524;
-  --color-secondary-container: #211C30;
-  --color-secondary-container-hover: #2B243E;
-  --color-primary-accent: #8C65FF;
-  --color-primary-accent-hover: #9E7CFF;
-  --color-primary-accent-active: #794DFF;
-  --color-primary-ink: #F5F3FB;
-  --color-muted-ink: #A59EBA;
-  --color-subtle-ink: #767087;
-  --color-neutral-border: #2E283F;
-  --color-neutral-border-strong: #3F3755;
-  --color-status-open-bg: #142B1D;
-  --color-status-open-ink: #4DE08B;
-  --bg-pattern-url: url('/pattern-dark.svg');
+  --color-canvas: #161210;
+  --color-surface: #201A17;
+  --color-secondary-container: #2B231F;
+  --color-secondary-container-hover: #362C27;
+  --color-primary-accent: #EE7B54;
+  --color-primary-accent-hover: #F58F6C;
+  --color-primary-accent-active: #D9643D;
+  --color-primary-ink: #FAF4EE;
+  --color-muted-ink: #B3A39B;
+  --color-subtle-ink: #82736B;
+  --color-neutral-border: #382E29;
+  --color-neutral-border-strong: #4A3D36;
+  --color-status-open-bg: #172E1F;
+  --color-status-open-ink: #56E08E;
 }
 
 /* Base reset */
@@ -76,9 +74,6 @@ html {
 
 body {
   background-color: var(--color-canvas);
-  background-image: var(--bg-pattern-url);
-  background-repeat: repeat;
-  background-size: 40px 40px;
   color: var(--color-primary-ink);
   min-height: 100vh;
   overflow-x: hidden;

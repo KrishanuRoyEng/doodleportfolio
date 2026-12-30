@@ -268,11 +268,11 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ manifest }) => {
       <style>{`
         .gallery-section {
           padding: 56px 0;
-          background-color: rgba(255, 255, 255, 0.56);
+          background-color: rgba(255, 255, 255, 0.35);
           border-bottom: 1px solid var(--color-neutral-border);
         }
         [data-theme="dark"] .gallery-section {
-          background-color: rgba(25, 21, 36, 0.62);
+          background-color: rgba(32, 26, 23, 0.35);
         }
         .gallery-header-right {
           display: flex;

@@ -4,6 +4,7 @@ import galleryManifest from './data/gallery.json';
 import { calculateCommissionPrice } from './utils/pricing';
 import { TopBar } from './components/TopBar';
 import { LiveBackground } from './components/LiveBackground';
+import { ArtistCutouts } from './components/ArtistCutouts';
 import { HeroSummary } from './components/HeroSummary';
 import { GallerySection } from './components/GallerySection';
 import { CommissionConfigurator } from './components/CommissionConfigurator';
@@ -73,6 +74,7 @@ export const App: React.FC = () => {
   return (
     <div className="app-shell">
       <LiveBackground />
+      <ArtistCutouts />
       <TopBar 
         darkMode={darkMode}
         avatarUrl={creatorAvatarUrl}

@@ -226,17 +226,33 @@ def classify_with_gemini(webp_path: Path, api_key: str) -> tuple[str, str] | Non
         return None
 
 
+GROQ_VISION_MODELS = [
+    "qwen/qwen3.8-27b",
+    "meta-llama/llama-4-maverick-17b-128e-instruct",
+    "meta-llama/llama-4-scout-17b-16e-instruct",
+]
+_working_groq_model: str | None = None
+
+
 def classify_image(webp_path: Path) -> tuple[str, str] | None:
+    global _working_groq_model
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     if groq_key:
-        res = classify_with_openai_compatible(
-            webp_path,
-            groq_key,
-            "https://api.groq.com/openai/v1/chat/completions",
-            "meta-llama/llama-4-scout-17b-16e-instruct",
+        candidates = (
+            [_working_groq_model]
+            if _working_groq_model
+            else GROQ_VISION_MODELS
         )
-        if res:
-            return res
+        for model in candidates:
+            res = classify_with_openai_compatible(
+                webp_path,
+                groq_key,
+                "https://api.groq.com/openai/v1/chat/completions",
+                model,
+            )
+            if res:
+                _working_groq_model = model
+                return res
 
     openrouter_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
     if openrouter_key:

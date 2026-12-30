@@ -465,7 +465,7 @@ Notes: ${data.projectNotes || 'None'}`;
                 <textarea
                   id="project-notes"
                   className="form-textarea"
-                  placeholder="Specify person/pet details, preferred gouache tint colors, or any calligraphy text to write on the artwork."
+                  placeholder="Describe the people, occasion, custom scene, recreated memory, or any special details you'd like included."
                   value={projectNotes}
                   onChange={(e) => setProjectNotes(e.target.value)}
                 />

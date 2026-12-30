@@ -53,10 +53,10 @@ export const HeroSummary: React.FC<HeroSummaryProps> = ({
               <button 
                 type="button" 
                 className="btn btn-secondary btn-lg"
-                onClick={() => onNavigateTo('works')}
+                onClick={() => onNavigateTo('gallery')}
               >
                 <GridTableIcon size={16} />
-                <span>Filter works</span>
+                <span>Browse gallery</span>
               </button>
 
               <a 
@@ -135,9 +135,9 @@ export const HeroSummary: React.FC<HeroSummaryProps> = ({
               </div>
 
               <div className="featured-spec-box">
-                <div className="spec-title font-mono">Physical Medium Guarantee</div>
+                <div className="spec-title font-mono">What You Receive</div>
                 <div className="spec-text">
-                  Zero digital printing. 100% hand-painted physical originals using waterproof pigment fine-liners and artist gouache on archival cotton paper. Securely packed and shipped across India.
+                  An original physical, hand-drawn copy of your doodle shipped in protective packaging, plus a digital picture of the completed illustration.
                 </div>
               </div>
             </div>

@@ -64,20 +64,13 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
 
         <div className="topbar-center">
-          <div className="badge badge-status" title="Current slot capacity">
+          <div className="badge badge-status" title="Commission status">
             <span className="status-dot"></span>
-            <span>Commission status: Open — 3 slots remaining</span>
+            <span>Commission status: Open — Custom Doodle Orders</span>
           </div>
         </div>
 
         <nav className="topbar-nav">
-          <button 
-            type="button" 
-            className="nav-link"
-            onClick={() => onNavigateTo('works')}
-          >
-            Works
-          </button>
           <button 
             type="button" 
             className="nav-link"
@@ -91,13 +84,6 @@ export const TopBar: React.FC<TopBarProps> = ({
             onClick={() => onNavigateTo('commission')}
           >
             Commission
-          </button>
-          <button 
-            type="button" 
-            className="nav-link"
-            onClick={() => onNavigateTo('reviews')}
-          >
-            Reviews
           </button>
           <button 
             type="button" 

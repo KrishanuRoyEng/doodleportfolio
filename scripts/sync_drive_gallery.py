@@ -40,7 +40,6 @@ ALLOWED_CATEGORIES = [
     "Character",
     "Couple",
     "Pet",
-    "Sticker sheet",
     "Sketchbook",
     "Doodles",
 ]
@@ -48,7 +47,6 @@ ALLOWED_CATEGORIES = [
 KEYWORD_RULES: list[tuple[str, tuple[str, ...]]] = [
     ("Pet", ("pet", "cat", "dog", "puppy", "kitten", "corgi", "meow", "bark")),
     ("Couple", ("couple", "wedding", "anniversary", "duo", "pair", "love")),
-    ("Sticker sheet", ("sticker", "stickers", "sheet", "diecut", "vinyl")),
     ("Sketchbook", ("sketch", "sketchbook", "wip", "lineart", "ink")),
     ("Character", ("character", "portrait", "oc", "chibi", "anime", "girl", "boy")),
 ]

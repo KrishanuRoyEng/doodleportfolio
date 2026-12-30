@@ -44,7 +44,7 @@ export const Footer: React.FC<FooterProps> = ({
             </div>
           </div>
           <p className="footer-bio">
-            Independent traditional doodle artist and illustrator creating hand-painted originals on 300 GSM archival cotton rag paper.
+            Custom hand-drawn physical doodle commissions for couples, families, friends, birthdays, anniversaries, and recreated memories.
           </p>
           <div className="footer-social-links">
             <a 
@@ -82,13 +82,6 @@ export const Footer: React.FC<FooterProps> = ({
             <button 
               type="button" 
               className="footer-link-btn"
-              onClick={() => onNavigateTo('works')}
-            >
-              Works
-            </button>
-            <button 
-              type="button" 
-              className="footer-link-btn"
               onClick={() => onNavigateTo('gallery')}
             >
               Gallery
@@ -103,13 +96,6 @@ export const Footer: React.FC<FooterProps> = ({
             <button 
               type="button" 
               className="footer-link-btn"
-              onClick={() => onNavigateTo('reviews')}
-            >
-              Reviews
-            </button>
-            <button 
-              type="button" 
-              className="footer-link-btn"
               onClick={() => onNavigateTo('request')}
             >
               Request
@@ -120,10 +106,10 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="footer-specs-col">
           <div className="footer-nav-title font-mono">Studio Standards</div>
           <ul className="standards-list">
-            <li>100% hand-painted physical originals. Zero digital print reproduction.</li>
-            <li>Archival 300 GSM cotton rag paper with waterproof lightfast pigment inks.</li>
-            <li>Two pencil draft revision rounds provided prior to inking.</li>
-            <li>Insured protective packaging dispatched across India.</li>
+            <li>Original physical hand-drawn doodle + digital picture of completed artwork.</li>
+            <li>A6 individual doodles or up to 4 A6 doodles on a single A3 sheet.</li>
+            <li>Estimated completion &amp; delivery: 15–17 days.</li>
+            <li>Full advance payment · Manageable revisions free of charge.</li>
           </ul>
         </div>
       </div>
@@ -134,7 +120,7 @@ export const Footer: React.FC<FooterProps> = ({
             (c) 2026 Akansha and Doodles. All artwork rights reserved.
           </div>
           <div className="footer-palette font-mono">
-            Handcrafted with solid pigments · Traditional ink &amp; gouache
+            Hand-drawn custom doodles · Physical + Digital
           </div>
         </div>
       </div>

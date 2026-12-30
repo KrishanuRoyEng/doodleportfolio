@@ -1,21 +1,16 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import type { WorkItem, CommissionConfig, CommissionFormat, GalleryManifest } from './types';
-import { portfolioWorks } from './data/works';
+import type { CommissionConfig, GalleryManifest } from './types';
 import galleryManifest from './data/gallery.json';
 import { calculateCommissionPrice } from './utils/pricing';
 import { TopBar } from './components/TopBar';
 import { HeroSummary } from './components/HeroSummary';
-import { WorksGrid } from './components/WorksGrid';
 import { GallerySection } from './components/GallerySection';
-import { WorkDetailModal } from './components/WorkDetailModal';
 import { CommissionConfigurator } from './components/CommissionConfigurator';
-import { ReviewsList } from './components/ReviewsList';
 import { RequestForm } from './components/RequestForm';
 import { Footer } from './components/Footer';
 import { Tick01Icon } from 'hugeicons-react';
 
 export const App: React.FC = () => {
-  const [selectedWork, setSelectedWork] = useState<WorkItem | null>(null);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
 
   // Dark Mode Theme State
@@ -61,13 +56,6 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleSelectFormatFromModal = (format: CommissionFormat) => {
-    setCommissionConfig((prev) => ({ ...prev, format }));
-    setSelectedWork(null);
-    handleNavigateTo('commission');
-    handleShowNotice(`Selected ${format} in commission calculator.`);
-  };
-
   const handleTransferToForm = () => {
     handleNavigateTo('request');
     const input = document.getElementById('client-name');
@@ -96,11 +84,6 @@ export const App: React.FC = () => {
           avatarUrl={creatorAvatarUrl}
           onNavigateTo={handleNavigateTo}
         />
-        
-        <WorksGrid 
-          works={portfolioWorks} 
-          onSelectWork={(work) => setSelectedWork(work)} 
-        />
 
         <GallerySection manifest={typedGalleryManifest} />
 
@@ -110,8 +93,6 @@ export const App: React.FC = () => {
           priceBreakdown={priceBreakdown}
           onTransferToForm={handleTransferToForm}
         />
-
-        <ReviewsList onNavigateToConfig={() => handleNavigateTo('commission')} />
 
         <RequestForm
           config={commissionConfig}
@@ -125,13 +106,6 @@ export const App: React.FC = () => {
         avatarUrl={creatorAvatarUrl}
         onNavigateTo={handleNavigateTo} 
         onShowNotice={handleShowNotice} 
-      />
-
-      {/* Detail Modal */}
-      <WorkDetailModal
-        work={selectedWork}
-        onClose={() => setSelectedWork(null)}
-        onSelectFormat={handleSelectFormatFromModal}
       />
 
       {/* Global Notification Banner */}

@@ -165,6 +165,7 @@ def classify_with_openai_compatible(
             headers={
                 "Content-Type": "application/json",
                 "Authorization": f"Bearer {api_key}",
+                "User-Agent": "curl/8.5.0",
             },
             method="POST",
         )
@@ -172,6 +173,13 @@ def classify_with_openai_compatible(
             body = json.loads(resp.read().decode("utf-8"))
         text = body["choices"][0]["message"]["content"]
         return parse_vision_json(text)
+    except urllib.error.HTTPError as exc:
+        err_body = exc.read().decode("utf-8", "ignore")[:300]
+        print(
+            f"Vision classification ({model}) skipped for {webp_path.name}: {exc} | {err_body}",
+            file=sys.stderr,
+        )
+        return None
     except (urllib.error.URLError, KeyError, IndexError, json.JSONDecodeError, TimeoutError) as exc:
         print(f"Vision classification ({model}) skipped for {webp_path.name}: {exc}", file=sys.stderr)
         return None

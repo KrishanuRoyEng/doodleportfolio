@@ -10,6 +10,7 @@ import {
 
 interface TopBarProps {
   darkMode: boolean;
+  avatarUrl?: string;
   onToggleTheme: () => void;
   onNavigateTo: (sectionId: string) => void;
   onShowNotice: (msg: string) => void;
@@ -17,6 +18,7 @@ interface TopBarProps {
 
 export const TopBar: React.FC<TopBarProps> = ({ 
   darkMode,
+  avatarUrl = '/artworks/akansha_avatar.jpg',
   onToggleTheme,
   onNavigateTo, 
   onShowNotice 
@@ -41,7 +43,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         <div className="brand-group">
           <div className="brand-avatar-box">
             <img 
-              src="/artworks/akansha_avatar.jpg" 
+              src={avatarUrl} 
               alt="Akansha and Doodles — Physical Artist" 
               className="brand-avatar-img"
             />

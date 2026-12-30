@@ -8,10 +8,14 @@ import {
 } from 'hugeicons-react';
 
 interface HeroSummaryProps {
+  avatarUrl?: string;
   onNavigateTo: (sectionId: string) => void;
 }
 
-export const HeroSummary: React.FC<HeroSummaryProps> = ({ onNavigateTo }) => {
+export const HeroSummary: React.FC<HeroSummaryProps> = ({
+  avatarUrl = '/artworks/akansha_avatar.jpg',
+  onNavigateTo
+}) => {
   return (
     <section className="hero-section">
       <div className="container">
@@ -94,7 +98,7 @@ export const HeroSummary: React.FC<HeroSummaryProps> = ({ onNavigateTo }) => {
               <div className="profile-card-header">
                 <div className="profile-image-frame">
                   <img 
-                    src="/artworks/akansha_avatar.jpg" 
+                    src={avatarUrl} 
                     alt="Akansha Traditional Illustrator" 
                     className="profile-image"
                   />

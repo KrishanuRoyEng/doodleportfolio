@@ -3,6 +3,7 @@ import {
   ArrowRight01Icon, 
   CheckmarkCircle01Icon, 
   Copy01Icon, 
+  Mail01Icon,
   Tick01Icon 
 } from 'hugeicons-react';
 import type { 
@@ -34,7 +35,32 @@ export const RequestForm: React.FC<RequestFormProps> = ({
   const [deadlineDate, setDeadlineDate] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submittedData, setSubmittedData] = useState<RequestSubmissionData | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [deliveryStatus, setDeliveryStatus] = useState<'sent' | 'fallback' | null>(null);
   const [copiedSummary, setCopiedSummary] = useState(false);
+
+  const artistEmail = 'akansha.doodles@gmail.com';
+  const formEndpoint =
+    import.meta.env.VITE_FORM_ENDPOINT ||
+    `https://formsubmit.co/ajax/${artistEmail}`;
+
+  const buildSummaryText = (data: RequestSubmissionData) => `Akansha and Doodles — Physical Art Commission Request
+Reference ID: ${data.referenceId}
+Client: ${data.clientName}
+Email: ${data.email}
+WhatsApp: ${data.phoneWhatsapp}
+Shipping Destination: ${data.shippingCity}
+Format: ${data.config.format}
+Subjects: ${data.config.subjectCount}
+Background: ${data.config.backgroundType}
+Framing: ${data.config.teakWoodFrame ? 'Teak Wood Glass Frame' : 'Unframed Mount'}
+Packaging: ${data.config.giftWrappingNote ? 'Wax-Sealed Calligraphy Gift Wrapping' : 'Standard Rigid Board'}
+Courier: ${data.config.expressTrackedCourier ? 'Express Air' : 'Standard Insured'}
+Total Quote: ${formatInr(data.priceBreakdown.totalCostInr)} INR
+Dispatch Target: ${data.priceBreakdown.estimatedTurnaroundDays} business days
+Reference URL: ${data.referenceUrl}
+Deadline: ${data.deadlineDate || 'Flexible'}
+Notes: ${data.projectNotes || 'None'}`;
 
   const validate = () => {
     const errs: Record<string, string> = {};
@@ -57,10 +83,11 @@ export const RequestForm: React.FC<RequestFormProps> = ({
     return Object.keys(errs).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
+    if (!validate() || isSubmitting) return;
 
+    setIsSubmitting(true);
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
     const referenceId = `#AD-${randomSuffix}`;
     const newSubmission: RequestSubmissionData = {
@@ -77,28 +104,55 @@ export const RequestForm: React.FC<RequestFormProps> = ({
       submittedAt: new Date().toISOString()
     };
 
-    setSubmittedData(newSubmission);
-    onShowNotice(`Physical art request submitted. Assigned ${referenceId}.`);
+    try {
+      const response = await fetch(formEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          _subject: `New Commission Request ${referenceId} — ${newSubmission.clientName}`,
+          _replyto: newSubmission.email,
+          _template: 'table',
+          referenceId,
+          clientName: newSubmission.clientName,
+          email: newSubmission.email,
+          whatsapp: newSubmission.phoneWhatsapp,
+          shippingCity: newSubmission.shippingCity,
+          format: newSubmission.config.format,
+          subjectCount: newSubmission.config.subjectCount,
+          backgroundType: newSubmission.config.backgroundType,
+          teakWoodFrame: newSubmission.config.teakWoodFrame ? 'Yes' : 'No',
+          giftWrappingNote: newSubmission.config.giftWrappingNote ? 'Yes' : 'No',
+          expressTrackedCourier: newSubmission.config.expressTrackedCourier ? 'Yes' : 'No',
+          totalQuoteInr: `${formatInr(newSubmission.priceBreakdown.totalCostInr)} INR`,
+          estimatedTurnaroundDays: `${newSubmission.priceBreakdown.estimatedTurnaroundDays} business days`,
+          referenceUrl: newSubmission.referenceUrl,
+          deadlineDate: newSubmission.deadlineDate || 'Flexible',
+          projectNotes: newSubmission.projectNotes || 'None'
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      setDeliveryStatus('sent');
+      setSubmittedData(newSubmission);
+      onShowNotice(`Commission request ${referenceId} sent to Akansha.`);
+    } catch {
+      setDeliveryStatus('fallback');
+      setSubmittedData(newSubmission);
+      onShowNotice(`Generated ${referenceId}. Use Email or Copy Summary below to send directly.`);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleCopySummary = async () => {
     if (!submittedData) return;
-    const summaryText = `Akansha and Doodles — Physical Art Commission Request
-Reference ID: ${submittedData.referenceId}
-Client: ${submittedData.clientName}
-Email: ${submittedData.email}
-WhatsApp: ${submittedData.phoneWhatsapp}
-Shipping Destination: ${submittedData.shippingCity}
-Format: ${submittedData.config.format}
-Subjects: ${submittedData.config.subjectCount}
-Background: ${submittedData.config.backgroundType}
-Framing: ${submittedData.config.teakWoodFrame ? 'Teak Wood Glass Frame' : 'Unframed Mount'}
-Packaging: ${submittedData.config.giftWrappingNote ? 'Wax-Sealed Calligraphy Gift Wrapping' : 'Standard Rigid Board'}
-Courier: ${submittedData.config.expressTrackedCourier ? 'Express Air' : 'Standard Insured'}
-Total Quote: ${formatInr(submittedData.priceBreakdown.totalCostInr)} INR
-Dispatch Target: ${submittedData.priceBreakdown.estimatedTurnaroundDays} business days
-Reference URL: ${submittedData.referenceUrl}
-Notes: ${submittedData.projectNotes || 'None'}`;
+    const summaryText = buildSummaryText(submittedData);
 
     try {
       await navigator.clipboard.writeText(summaryText);
@@ -119,6 +173,7 @@ Notes: ${submittedData.projectNotes || 'None'}`;
     setProjectNotes('');
     setDeadlineDate('');
     setErrors({});
+    setDeliveryStatus(null);
     setSubmittedData(null);
   };
 
@@ -141,9 +196,15 @@ Notes: ${submittedData.projectNotes || 'None'}`;
                 <CheckmarkCircle01Icon size={18} />
                 <span>Reference ID {submittedData.referenceId}</span>
               </div>
-              <h3 className="confirmation-title">Commission request submitted.</h3>
+              <h3 className="confirmation-title">
+                {deliveryStatus === 'sent'
+                  ? 'Commission request delivered to Akansha.'
+                  : 'Commission request ready to send.'}
+              </h3>
               <p className="confirmation-lead">
-                Your physical original artwork configuration has been logged in Akansha's studio ledger.
+                {deliveryStatus === 'sent'
+                  ? 'Your physical original artwork configuration has been emailed to Akansha’s studio inbox.'
+                  : 'Direct delivery could not complete automatically—use the Email or Copy Summary button below to send your order right away.'}
               </p>
             </div>
 
@@ -237,6 +298,16 @@ Notes: ${submittedData.projectNotes || 'None'}`;
             </div>
 
             <div className="confirmation-actions">
+              <a
+                href={`mailto:${artistEmail}?subject=${encodeURIComponent(
+                  `Commission Request ${submittedData.referenceId} — ${submittedData.clientName}`
+                )}&body=${encodeURIComponent(buildSummaryText(submittedData))}`}
+                className="btn btn-primary"
+              >
+                <Mail01Icon size={16} />
+                <span>Send via Email</span>
+              </a>
+
               <button 
                 type="button" 
                 className="btn btn-secondary"
@@ -406,8 +477,8 @@ Notes: ${submittedData.projectNotes || 'None'}`;
                 <div className="submit-disclaimer">
                   No immediate payment taken. An official invoice with UPI / Net Banking deposit details will be sent to your email and WhatsApp after Akansha reviews your photos.
                 </div>
-                <button type="submit" className="btn btn-primary btn-lg">
-                  <span>Submit commission request</span>
+                <button type="submit" className="btn btn-primary btn-lg" disabled={isSubmitting}>
+                  <span>{isSubmitting ? 'Sending request...' : 'Submit commission request'}</span>
                   <ArrowRight01Icon size={16} />
                 </button>
               </div>

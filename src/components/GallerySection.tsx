@@ -144,14 +144,19 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ manifest }) => {
                 >
                   <img
                     src={item.imageUrl}
-                    alt={item.title}
+                    alt={item.title || `${item.section} artwork`}
                     width={item.width}
                     height={item.height}
                     loading="lazy"
                     className="gallery-tile-img"
                   />
-                  {hasMultipleSections && (
-                    <span className="gallery-tile-badge font-mono">{item.section}</span>
+                  {(item.title || hasMultipleSections) && (
+                    <div className="gallery-tile-footer">
+                      {item.title && <span className="gallery-tile-title">{item.title}</span>}
+                      {hasMultipleSections && (
+                        <span className="gallery-tile-badge font-mono">{item.section}</span>
+                      )}
+                    </div>
                   )}
                 </button>
               ))}
@@ -188,6 +193,9 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ manifest }) => {
           >
             <div className="gallery-lightbox-bar">
               <div className="gallery-lightbox-meta">
+                {activeItem.title && (
+                  <span className="gallery-lightbox-title">{activeItem.title}</span>
+                )}
                 {hasMultipleSections && (
                   <span className="gallery-lightbox-section font-mono">
                     {activeItem.section}
@@ -271,17 +279,36 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ manifest }) => {
           width: 100%;
           height: auto;
         }
-        .gallery-tile-badge {
-          position: absolute;
-          left: 10px;
-          bottom: 10px;
-          font-size: 11px;
-          font-weight: 600;
-          padding: 3px 8px;
-          border-radius: var(--radius-full);
+        .gallery-tile-footer {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+          padding: 8px 10px;
           background-color: var(--color-surface);
+          border-top: 1px solid var(--color-neutral-border);
+          text-align: left;
+        }
+        .gallery-tile-title {
+          font-size: 12px;
+          font-weight: 600;
           color: var(--color-primary-ink);
+          line-height: 1.3;
+        }
+        .gallery-tile-badge {
+          font-size: 10px;
+          font-weight: 600;
+          padding: 2px 7px;
+          border-radius: var(--radius-full);
+          background-color: var(--color-secondary-container);
+          color: var(--color-primary-accent);
           border: 1px solid var(--color-neutral-border);
+          white-space: nowrap;
+        }
+        .gallery-lightbox-title {
+          font-size: 14px;
+          font-weight: 700;
+          color: var(--color-primary-ink);
         }
         .gallery-actions-row {
           margin-top: 24px;

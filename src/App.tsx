@@ -79,24 +79,32 @@ export const App: React.FC = () => {
     handleShowNotice('Commission configuration loaded into request form.');
   };
 
+  const typedGalleryManifest = galleryManifest as GalleryManifest;
+  const creatorAvatarUrl =
+    typedGalleryManifest.creatorAvatarUrl || '/artworks/akansha_avatar.jpg';
+
   return (
     <div className="app-shell">
       <TopBar 
         darkMode={darkMode}
+        avatarUrl={creatorAvatarUrl}
         onToggleTheme={toggleTheme}
         onNavigateTo={handleNavigateTo} 
         onShowNotice={handleShowNotice} 
       />
 
       <main>
-        <HeroSummary onNavigateTo={handleNavigateTo} />
+        <HeroSummary
+          avatarUrl={creatorAvatarUrl}
+          onNavigateTo={handleNavigateTo}
+        />
         
         <WorksGrid 
           works={portfolioWorks} 
           onSelectWork={(work) => setSelectedWork(work)} 
         />
 
-        <GallerySection manifest={galleryManifest as GalleryManifest} />
+        <GallerySection manifest={typedGalleryManifest} />
 
         <CommissionConfigurator
           config={commissionConfig}
@@ -116,6 +124,7 @@ export const App: React.FC = () => {
       </main>
 
       <Footer 
+        avatarUrl={creatorAvatarUrl}
         onNavigateTo={handleNavigateTo} 
         onShowNotice={handleShowNotice} 
       />

@@ -5,11 +5,16 @@ import {
 } from 'hugeicons-react';
 
 interface FooterProps {
+  avatarUrl?: string;
   onNavigateTo: (sectionId: string) => void;
   onShowNotice: (msg: string) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigateTo, onShowNotice }) => {
+export const Footer: React.FC<FooterProps> = ({
+  avatarUrl = '/artworks/akansha_avatar.jpg',
+  onNavigateTo,
+  onShowNotice
+}) => {
   const handleCopyEmail = async () => {
     try {
       await navigator.clipboard.writeText('akansha.doodles@gmail.com');
@@ -26,7 +31,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateTo, onShowNotice }) =>
           <div className="footer-brand-header">
             <div className="footer-avatar-frame">
               <img 
-                src="/artworks/akansha_avatar.jpg" 
+                src={avatarUrl} 
                 alt="Akansha and Doodles" 
                 className="footer-avatar-img"
               />

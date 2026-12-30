@@ -83,11 +83,13 @@ export interface GalleryItem {
   imageUrl: string;
   width: number;
   height: number;
+  sourceHash?: string;
 }
 
 export interface GalleryManifest {
   syncedAt: string | null;
   driveFolderUrl: string;
+  creatorAvatarUrl?: string | null;
   sections: string[];
   items: GalleryItem[];
 }

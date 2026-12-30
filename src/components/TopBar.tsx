@@ -207,6 +207,17 @@ export const TopBar: React.FC<TopBarProps> = ({
             display: none;
           }
         }
+        @media (max-width: 520px) {
+          .topbar-content {
+            gap: 8px;
+          }
+          .brand-title {
+            font-size: 13px;
+          }
+          .topbar-nav .btn-secondary {
+            display: none;
+          }
+        }
       `}</style>
     </header>
   );

@@ -138,7 +138,7 @@ export const CommissionConfigurator: React.FC<CommissionConfiguratorProps> = ({
                 </div>
               </div>
 
-              <div className="subject-stepper-row" style={{ gridTemplateColumns: 'repeat(5, minmax(0, 1fr))' }}>
+              <div className="subject-stepper-row">
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((count) => {
                   const isSelected = config.peopleCount === count;
                   const price = getBaseDoodlePriceForPeople(count);
@@ -400,7 +400,7 @@ export const CommissionConfigurator: React.FC<CommissionConfiguratorProps> = ({
       <style>{`
         .configurator-section {
           padding: 56px 0;
-          background-color: var(--color-canvas);
+          background-color: transparent;
           border-bottom: 1px solid var(--color-neutral-border);
         }
         .section-head {
@@ -529,8 +529,18 @@ export const CommissionConfigurator: React.FC<CommissionConfiguratorProps> = ({
         }
         .subject-stepper-row {
           display: grid;
-          grid-template-columns: repeat(4, 1fr);
+          grid-template-columns: repeat(5, minmax(0, 1fr));
           gap: 10px;
+        }
+        @media (max-width: 720px) {
+          .subject-stepper-row {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+          }
+        }
+        @media (max-width: 440px) {
+          .subject-stepper-row {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
         }
         .stepper-btn {
           background-color: var(--color-secondary-container);

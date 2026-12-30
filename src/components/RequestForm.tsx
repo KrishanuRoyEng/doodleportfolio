@@ -502,7 +502,7 @@ Notes: ${data.projectNotes || 'None'}`;
       <style>{`
         .request-section {
           padding: 56px 0 72px;
-          background-color: var(--color-canvas);
+          background-color: transparent;
         }
         .section-head {
           margin-bottom: 28px;

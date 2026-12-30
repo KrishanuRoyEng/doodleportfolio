@@ -349,6 +349,19 @@ img {
   cursor: pointer;
 }
 
+.app-shell {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.app-shell > header,
+.app-shell > main,
+.app-shell > footer {
+  position: relative;
+  z-index: 1;
+}
+
 /* Modal overlay & container */
 .modal-overlay {
   position: fixed;

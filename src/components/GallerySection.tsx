@@ -94,8 +94,25 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ manifest }) => {
             </p>
           </div>
 
-          <div className="works-count-badge font-mono">
-            {filteredItems.length} {filteredItems.length === 1 ? 'photo' : 'photos'}
+          <div className="gallery-header-right">
+            <svg
+              className="gallery-cutout-scribble"
+              width="54"
+              height="24"
+              viewBox="0 0 54 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M3 16C9 6 15 6 20 14C25 22 31 6 37 12C42 17 46 8 51 6"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
+            <div className="works-count-badge font-mono">
+              {filteredItems.length} {filteredItems.length === 1 ? 'photo' : 'photos'}
+            </div>
           </div>
         </div>
 
@@ -251,8 +268,93 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ manifest }) => {
       <style>{`
         .gallery-section {
           padding: 56px 0;
-          background-color: var(--color-surface);
+          background-color: rgba(255, 255, 255, 0.56);
           border-bottom: 1px solid var(--color-neutral-border);
+        }
+        [data-theme="dark"] .gallery-section {
+          background-color: rgba(25, 21, 36, 0.62);
+        }
+        .gallery-header-right {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+        }
+        .gallery-cutout-scribble {
+          color: var(--color-primary-accent);
+          opacity: 0.55;
+        }
+        .section-header-row {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-end;
+          gap: 20px;
+          margin-bottom: 24px;
+        }
+        .works-count-badge {
+          font-size: 12px;
+          padding: 6px 12px;
+          background-color: var(--color-secondary-container);
+          border: 1px solid var(--color-neutral-border);
+          border-radius: var(--radius-full);
+          color: var(--color-muted-ink);
+          white-space: nowrap;
+        }
+        .filter-bar {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 12px 16px;
+          background-color: var(--color-canvas);
+          border: 1px solid var(--color-neutral-border);
+          border-radius: var(--radius-md);
+          margin-bottom: 32px;
+          flex-wrap: wrap;
+        }
+        .filter-bar-label {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 12px;
+          font-weight: 700;
+          color: var(--color-muted-ink);
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+        }
+        .filter-buttons-list {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        .filter-btn {
+          height: 32px;
+          padding: 0 14px;
+          border-radius: var(--radius-full);
+          font-size: 12px;
+          font-weight: 600;
+          background-color: var(--color-secondary-container);
+          color: var(--color-primary-ink);
+          border: 1px solid var(--color-neutral-border);
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          transition: background-color 0.12s ease, color 0.12s ease;
+        }
+        .filter-btn:hover {
+          background-color: var(--color-secondary-container-hover);
+        }
+        .filter-btn-active {
+          background-color: var(--color-primary-accent);
+          color: #FFFFFF;
+          border-color: var(--color-primary-accent);
+        }
+        .filter-btn-active:hover {
+          background-color: var(--color-primary-accent-hover);
+        }
+        .active-dot {
+          width: 5px;
+          height: 5px;
+          border-radius: 50%;
+          background-color: #FFFFFF;
         }
         .gallery-masonry {
           column-count: 4;
@@ -386,6 +488,14 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ manifest }) => {
           }
         }
         @media (max-width: 720px) {
+          .section-header-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+          }
+          .gallery-cutout-scribble {
+            display: none;
+          }
           .gallery-masonry {
             column-count: 2;
             column-gap: 12px;

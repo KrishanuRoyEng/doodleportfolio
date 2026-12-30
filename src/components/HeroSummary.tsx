@@ -95,6 +95,24 @@ export const HeroSummary: React.FC<HeroSummaryProps> = ({
 
           <div className="hero-card-preview">
             <div className="artist-profile-card">
+              <div className="artist-tape-cutout" aria-hidden="true" />
+              <svg
+                className="artist-doodle-cutout"
+                width="44"
+                height="44"
+                viewBox="0 0 44 44"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M22 4L25.8 16.2L38 20L25.8 23.8L22 36L18.2 23.8L6 20L18.2 16.2L22 4Z"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeDasharray="3 3"
+                />
+              </svg>
               <div className="profile-card-header">
                 <div className="profile-image-frame">
                   <img 
@@ -113,24 +131,14 @@ export const HeroSummary: React.FC<HeroSummaryProps> = ({
                 </div>
               </div>
 
-              <div className="palette-strip">
-                <div className="palette-label">Curated Pigment Tokens</div>
-                <div className="palette-boxes">
-                  <div className="palette-box" style={{ backgroundColor: '#FAF8FF' }} title="Soft purple canvas: #FAF8FF">
-                    <span>#FAF8FF</span>
-                  </div>
-                  <div className="palette-box" style={{ backgroundColor: '#F2EEFC' }} title="Secondary container fill: #F2EEFC">
-                    <span>#F2EEFC</span>
-                  </div>
-                  <div className="palette-box" style={{ backgroundColor: '#6E44FF', color: '#FFFFFF' }} title="Primary accent: #6E44FF">
-                    <span>#6E44FF</span>
-                  </div>
-                  <div className="palette-box" style={{ backgroundColor: '#181523', color: '#FFFFFF' }} title="Primary ink: #181523">
-                    <span>#181523</span>
-                  </div>
-                  <div className="palette-box" style={{ backgroundColor: '#E4E2EB' }} title="Neutral hairlines: #E4E2EB">
-                    <span>#E4E2EB</span>
-                  </div>
+              <div className="commission-tags-strip">
+                <div className="palette-label">Custom Doodle Commissions</div>
+                <div className="commission-tags-list">
+                  <span className="commission-cutout-tag">Couple doodles</span>
+                  <span className="commission-cutout-tag">Family &amp; friends</span>
+                  <span className="commission-cutout-tag">Birthdays &amp; anniversaries</span>
+                  <span className="commission-cutout-tag">Recreated memories</span>
+                  <span className="commission-cutout-tag">Individual portraits</span>
                 </div>
               </div>
 
@@ -148,7 +156,7 @@ export const HeroSummary: React.FC<HeroSummaryProps> = ({
       <style>{`
         .hero-section {
           padding: 48px 0 40px;
-          background-color: var(--color-canvas);
+          background-color: transparent;
           border-bottom: 1px solid var(--color-neutral-border);
         }
         .hero-grid {
@@ -222,6 +230,7 @@ export const HeroSummary: React.FC<HeroSummaryProps> = ({
           top: 84px;
         }
         .artist-profile-card {
+          position: relative;
           background-color: var(--color-surface);
           border: 1px solid var(--color-neutral-border);
           border-radius: var(--radius-lg);
@@ -229,6 +238,34 @@ export const HeroSummary: React.FC<HeroSummaryProps> = ({
           display: flex;
           flex-direction: column;
           gap: 20px;
+        }
+        .artist-tape-cutout {
+          position: absolute;
+          top: -10px;
+          left: 50%;
+          transform: translateX(-50%) rotate(-1.5deg);
+          width: 88px;
+          height: 20px;
+          background-color: rgba(196, 178, 245, 0.55);
+          border: 1px dashed var(--color-neutral-border-strong);
+          border-radius: 2px;
+          pointer-events: none;
+        }
+        [data-theme="dark"] .artist-tape-cutout {
+          background-color: rgba(140, 101, 255, 0.35);
+        }
+        .artist-doodle-cutout {
+          position: absolute;
+          top: -18px;
+          right: -16px;
+          color: var(--color-primary-accent);
+          opacity: 0.7;
+          pointer-events: none;
+        }
+        @media (max-width: 960px) {
+          .artist-doodle-cutout {
+            display: none;
+          }
         }
         .profile-card-header {
           display: flex;
@@ -273,7 +310,7 @@ export const HeroSummary: React.FC<HeroSummaryProps> = ({
           margin-top: 6px;
           border: 1px solid var(--color-neutral-border);
         }
-        .palette-strip {
+        .commission-tags-strip {
           border-top: 1px solid var(--color-neutral-border);
           padding-top: 16px;
         }
@@ -285,22 +322,19 @@ export const HeroSummary: React.FC<HeroSummaryProps> = ({
           color: var(--color-muted-ink);
           margin-bottom: 8px;
         }
-        .palette-boxes {
-          display: grid;
-          grid-template-columns: repeat(5, 1fr);
+        .commission-tags-list {
+          display: flex;
+          flex-wrap: wrap;
           gap: 6px;
         }
-        .palette-box {
-          height: 38px;
-          border-radius: var(--radius-sm);
-          border: 1px solid var(--color-neutral-border);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-family: var(--font-mono);
-          font-size: 9px;
+        .commission-cutout-tag {
+          font-size: 11px;
           font-weight: 600;
-          color: #181523;
+          padding: 4px 10px;
+          border-radius: var(--radius-full);
+          background-color: var(--color-secondary-container);
+          border: 1px dashed var(--color-neutral-border-strong);
+          color: var(--color-primary-ink);
         }
         .featured-spec-box {
           padding: 12px 14px;

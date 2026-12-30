@@ -18,6 +18,7 @@ import re
 import shutil
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -146,6 +147,7 @@ def classify_with_openai_compatible(
         payload = {
             "model": model,
             "temperature": 0.2,
+            "max_tokens": 120,
             "messages": [
                 {
                     "role": "user",
@@ -159,30 +161,39 @@ def classify_with_openai_compatible(
                 }
             ],
         }
-        req = urllib.request.Request(
-            endpoint,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {api_key}",
-                "User-Agent": "curl/8.5.0",
-            },
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=25) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-        text = body["choices"][0]["message"]["content"]
-        return parse_vision_json(text)
-    except urllib.error.HTTPError as exc:
-        err_body = exc.read().decode("utf-8", "ignore")[:300]
-        print(
-            f"Vision classification ({model}) skipped for {webp_path.name}: {exc} | {err_body}",
-            file=sys.stderr,
-        )
-        return None
+        for attempt in range(3):
+            req = urllib.request.Request(
+                endpoint,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {api_key}",
+                    "User-Agent": "curl/8.5.0",
+                },
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=25) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                text = body["choices"][0]["message"]["content"]
+                return parse_vision_json(text)
+            except urllib.error.HTTPError as exc:
+                err_body = exc.read().decode("utf-8", "ignore")[:300]
+                if exc.code == 429 and attempt < 2:
+                    retry_after = float(exc.headers.get("Retry-After", "20") or "20")
+                    wait_secs = min(max(retry_after, 5.0), 30.0)
+                    print(f"Rate limited on {webp_path.name}, waiting {wait_secs:.0f}s...")
+                    time.sleep(wait_secs)
+                    continue
+                print(
+                    f"Vision classification ({model}) skipped for {webp_path.name}: {exc} | {err_body}",
+                    file=sys.stderr,
+                )
+                return None
     except (urllib.error.URLError, KeyError, IndexError, json.JSONDecodeError, TimeoutError) as exc:
         print(f"Vision classification ({model}) skipped for {webp_path.name}: {exc}", file=sys.stderr)
         return None
+    return None
 
 
 def classify_with_gemini(webp_path: Path, api_key: str) -> tuple[str, str] | None:
@@ -228,8 +239,6 @@ def classify_with_gemini(webp_path: Path, api_key: str) -> tuple[str, str] | Non
 
 GROQ_VISION_MODELS = [
     "qwen/qwen3.8-27b",
-    "meta-llama/llama-4-maverick-17b-128e-instruct",
-    "meta-llama/llama-4-scout-17b-16e-instruct",
 ]
 _working_groq_model: str | None = None
 
